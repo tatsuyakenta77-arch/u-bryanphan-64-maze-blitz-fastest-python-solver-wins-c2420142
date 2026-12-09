@@ -11,11 +11,14 @@ maze it prints the minimum number of 4-directional steps from `S` to `E`, or
 The whole grid of a maze becomes one Python big integer (one bit per cell,
 with a wall border padded around it), so expanding a breadth-first-search
 frontier by one layer is a handful of C-level big-integer shifts, ORs and
-ANDs instead of a Python loop over every cell. The search runs from both
-ends at once, always expanding the smaller frontier, and stops the moment
-the two searches meet, which keeps the exact BFS answer while visiting far
-fewer cells on open grids. Parsing is a single `bytes.split()` plus
-C-level `bytes.translate` / `int(..., 2)` to build each bitmask.
+ANDs instead of a Python loop over every cell. That wins whenever the
+frontier is wide. Large, sparse, corridor-like mazes (serpentine or
+perfect mazes, where the frontier stays a cell or two wide for thousands
+of layers) switch to an exact per-cell bidirectional BFS that always
+expands the smaller side — including mid-search, if a bitset frontier is
+still tiny after 64 layers with most of the maze unvisited. Parsing is a
+single `bytes.split()` plus C-level `bytes.translate` / `int(..., 2)` to
+build each bitmask.
 
 ## Run it
 
